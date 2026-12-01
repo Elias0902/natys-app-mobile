@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { useLayout } from '../../../utils/layout';
 import ProductCard from './ProductCard';
 
 // Filters the products with the text from SearchBar and renders one ProductCard per match.
 // The number of columns depends on the real width of the grid (2 on phones, up to 5 on big screens).
 export default function ProductTable({ products, filterText, cart, onAdd }) {
+  const { styles } = useThemeStyles(createStyles);
   const { isPhone, contentWidth } = useLayout();
   const [width, setWidth] = useState(contentWidth);
 
   const gap = isPhone ? 10 : 16;
   const minCard = isPhone ? 150 : 230;
-  const perRow = Math.max(2, Math.floor((width + gap) / (minCard + gap)));
+  const perRow = Math.max(1, Math.floor((width + gap) / (minCard + gap)));
   const cardWidth = Math.floor((width - gap * (perRow - 1)) / perRow);
 
   const q = filterText.trim().toLowerCase();
@@ -37,7 +38,7 @@ export default function ProductTable({ products, filterText, cart, onAdd }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, ScrollView, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { Page, PageHeader } from '../../../components/Page';
 import SearchBar from '../../../components/SearchBar';
@@ -10,11 +10,12 @@ import ProductoViewModal from '../components/ProductoViewModal';
 import ProductoCreateModal from '../components/ProductoCreateModal';
 import ProductoEditModal from '../components/ProductoEditModal';
 import CustomAlert from '../../../components/CustomAlert';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { useLayout } from '../../../utils/layout';
 import { addItem } from '../../../store/cartSlice';
 
 export default function ProductoScreens() {
+  const { colors, styles } = useThemeStyles(createStyles);
   const dispatch = useDispatch();
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -162,7 +163,7 @@ export default function ProductoScreens() {
         <Text style={styles.error}>{error}</Text>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.tableScroll}>
+          <View style={styles.tableContainer}>
             {paginatedData.length > 0 ? (
               <ProductoTable
                 productos={paginatedData}
@@ -172,7 +173,7 @@ export default function ProductoScreens() {
                 onDelete={handleDelete}
               />
             ) : <Text style={styles.noResults}>No se encontraron productos.</Text>}
-          </ScrollView>
+          </View>
 
           <Pagination
             page={currentPage}
@@ -201,16 +202,16 @@ export default function ProductoScreens() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
-  toolbarPhone: { marginBottom: 12 },
+  toolbarPhone: { flexDirection: 'column', alignItems: 'stretch', marginBottom: 12 },
   leftTools: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   btnNuevo: { backgroundColor: colors.red, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
   btnNuevoText: { color: '#ffffff', fontWeight: 'bold', fontSize: 13 },
   searchWide: { width: 300, maxWidth: '100%', backgroundColor: colors.card },
-  searchPhone: { flex: 1, backgroundColor: colors.card },
-  tableScroll: { width: '100%' },
+  searchPhone: { width: '100%', backgroundColor: colors.card },
+  tableContainer: { width: '100%', minWidth: 0 },
   loading: { marginVertical: 40 },
-  error: { color: '#f87171', textAlign: 'center', padding: 24 },
+  error: { color: colors.redSoft, textAlign: 'center', padding: 24 },
   noResults: { padding: 24, textAlign: 'center', color: colors.muted },
 });

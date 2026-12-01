@@ -1,7 +1,7 @@
-import { colors } from './theme';
+import { darkColors } from './theme';
 
 // Status text -> pill colors
-export function statusStyle(text) {
+export function statusStyle(text, colors = darkColors) {
   const t = String(text).toLowerCase();
   if (/activ|pagad|complet|recib|dispon|entregad/.test(t)) return { bg: '#14532d', fg: '#4ade80' };
   if (/pend|por |proceso/.test(t)) return { bg: '#713f12', fg: '#fbbf24' };

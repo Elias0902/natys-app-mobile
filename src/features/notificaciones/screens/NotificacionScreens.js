@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, Text, View, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { Page, PageHeader } from '../../../components/Page';
 import SearchBar from '../../../components/SearchBar';
 import Pagination from '../../../components/Pagination';
@@ -16,15 +16,16 @@ import NotificacionTable from '../components/NotificacionTable';
 import NotificacionViewModal from '../components/NotificacionViewModal';
 import NotificacionFormModal from '../components/NotificacionFormModal';
 import CustomAlert from '../../../components/CustomAlert';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { useLayout } from '../../../utils/layout';
 
 export default function NotificacionScreens() {
+  const { colors, styles } = useThemeStyles(createStyles);
   const [notificaciones, setNotificaciones] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [textoFiltrado, setTextoFiltrado] = useState('');
-  
+
   // Paginación
   const [currentPage, setCurrentPage] = useState(1);
   const [recordsPerPage, setRecordsPerPage] = useState(10);
@@ -43,26 +44,31 @@ export default function NotificacionScreens() {
 
   const { isPhone } = useLayout();
 
-  const cargarNotificaciones = async () => {
+  const cargarNotificaciones = useCallback(async () => {
+    setLoading(true);
     try {
       const data = await getNotificaciones();
       setNotificaciones(data);
+      setCurrentPage(1);
       setError('');
     } catch (e) {
       setError(e.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
+    let active = true;
     getNotificaciones()
       .then((data) => {
+        if (!active) return;
         setNotificaciones(data);
         setError('');
       })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
+      .catch((e) => { if (active) setError(e.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const showAlertBox = (type, title, message) => {
@@ -188,7 +194,7 @@ export default function NotificacionScreens() {
   return (
     <Page>
       <PageHeader icon="bell" title="Gestión de Notificaciones" crumb="Inicio  ›  Notificaciones" />
-      
+
       <View style={[styles.toolbar, isPhone && styles.toolbarPhone]}>
         <View style={styles.leftTools}>
           <TouchableOpacity style={styles.btnNuevo} onPress={openCreate}>
@@ -207,12 +213,17 @@ export default function NotificacionScreens() {
       {loading ? (
         <ActivityIndicator color={colors.red} style={styles.loading} />
       ) : error ? (
-        <Text style={styles.error}>{error}</Text>
+        <View style={styles.errorBox}>
+          <Text style={styles.error} accessibilityRole="alert">{error}</Text>
+          <TouchableOpacity style={styles.btnNuevo} onPress={cargarNotificaciones} accessibilityRole="button">
+            <Text style={styles.btnNuevoText}>Reintentar</Text>
+          </TouchableOpacity>
+        </View>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.tableScroll}>
+          <View style={styles.tableContainer}>
             {paginatedData.length > 0 ? (
-              <NotificacionTable 
+              <NotificacionTable
                 notificaciones={paginatedData}
                 onView={(n) => { setSelectedNotif(n); setViewModalVisible(true); }}
                 onEdit={openEdit}
@@ -220,9 +231,9 @@ export default function NotificacionScreens() {
                 onMarcarLeida={handleMarcarLeida}
               />
             ) : <Text style={styles.noResults}>No se encontraron notificaciones.</Text>}
-          </ScrollView>
+          </View>
 
-          <Pagination 
+          <Pagination
             page={currentPage}
             pages={totalPages}
             onPage={(p) => setCurrentPage(p)}
@@ -233,9 +244,9 @@ export default function NotificacionScreens() {
         </>
       )}
 
-      <NotificacionViewModal 
-        visible={viewModalVisible} 
-        notificacion={selectedNotif} 
+      <NotificacionViewModal
+        visible={viewModalVisible}
+        notificacion={selectedNotif}
         onClose={() => setViewModalVisible(false)}
         onEdit={(n) => { setViewModalVisible(false); openEdit(n); }}
         onMarcarLeida={handleMarcarLeida}
@@ -261,9 +272,9 @@ export default function NotificacionScreens() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
-  toolbarPhone: { marginBottom: 12 },
+  toolbarPhone: { flexDirection: 'column', alignItems: 'stretch', marginBottom: 12 },
   leftTools: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
   btnNuevo: { backgroundColor: colors.red, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
   btnNuevoText: { color: '#ffffff', fontWeight: 'bold', fontSize: 13 },
@@ -271,9 +282,10 @@ const styles = StyleSheet.create({
   btnLimpiar: { backgroundColor: '#b91c1c' },
   btnAccionText: { color: '#ffffff', fontWeight: 'bold', fontSize: 13 },
   searchWide: { width: 300, maxWidth: '100%', backgroundColor: colors.card },
-  searchPhone: { flex: 1, backgroundColor: colors.card },
-  tableScroll: { width: '100%' },
+  searchPhone: { width: '100%', backgroundColor: colors.card },
+  tableContainer: { width: '100%', minWidth: 0 },
   loading: { marginVertical: 40 },
-  error: { color: '#f87171', textAlign: 'center', padding: 24 },
+  error: { color: colors.redSoft, textAlign: 'center', padding: 24 },
+  errorBox: { alignItems: 'center' },
   noResults: { padding: 24, textAlign: 'center', color: colors.muted },
 });

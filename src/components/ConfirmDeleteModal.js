@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { colors } from '../utils/theme';
+import { useThemeStyles } from '../utils/theme';
 import AppModal from './AppModal';
 import ActionButton from './ActionButton';
 
 // "Eliminar": asks before deleting
 export default function ConfirmDeleteModal({ record, title, onClose, onConfirm }) {
+  const { styles } = useThemeStyles(createStyles);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   if (!record) return null;
@@ -39,9 +40,9 @@ export default function ConfirmDeleteModal({ record, title, onClose, onConfirm }
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   text: { color: colors.text, fontSize: 15, marginBottom: 6 },
   bold: { fontWeight: 'bold' },
   muted: { color: colors.muted, fontSize: 12 },
-  error: { color: '#f87171', marginTop: 8 },
+  error: { color: colors.redSoft, marginTop: 8 },
 });

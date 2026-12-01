@@ -6,7 +6,7 @@ import Pagination from '../../../components/Pagination';
 import { getPagos } from '../services/PagoServices';
 import PagoTable from '../components/PagoTable';
 import PagoViewModal from '../components/PagoViewModal';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { useLayout } from '../../../utils/layout';
 
 const TABS = [
@@ -15,6 +15,7 @@ const TABS = [
 ];
 
 export default function PagoScreens() {
+  const { colors, styles } = useThemeStyles(createStyles);
   const [pagosData, setPagosData] = useState({ clientes: [], proveedores: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -100,14 +101,14 @@ export default function PagoScreens() {
         <Text style={styles.error}>{error}</Text>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.tableScroll}>
+          <View style={styles.tableContainer}>
             {paginatedData.length > 0 ? (
               <PagoTable
                 pagos={paginatedData}
                 onView={(item) => { setSelectedPago(item); setViewModalVisible(true); }}
               />
             ) : <Text style={styles.noResults}>No se encontraron registros de pago.</Text>}
-          </ScrollView>
+          </View>
 
           <Pagination
             page={currentPage}
@@ -129,18 +130,18 @@ export default function PagoScreens() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   tabs: { marginBottom: 12, flexGrow: 0 },
   tabsInner: { gap: 8 },
-  tab: { borderColor: colors.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: '#0f172a' },
+  tab: { borderColor: colors.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.input },
   tabOn: { backgroundColor: colors.red, borderColor: colors.red },
   tabText: { color: colors.muted, fontWeight: '700', fontSize: 13 },
   toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
-  toolbarPhone: { marginBottom: 12 },
+  toolbarPhone: { flexDirection: 'column', alignItems: 'stretch', marginBottom: 12 },
   searchWide: { flex: 1, maxWidth: 480, backgroundColor: colors.card },
-  searchPhone: { flex: 1, backgroundColor: colors.card },
-  tableScroll: { width: '100%' },
+  searchPhone: { width: '100%', backgroundColor: colors.card },
+  tableContainer: { width: '100%', minWidth: 0 },
   loading: { marginVertical: 40 },
-  error: { color: '#f87171', textAlign: 'center', padding: 24 },
+  error: { color: colors.redSoft, textAlign: 'center', padding: 24 },
   noResults: { padding: 24, textAlign: 'center', color: colors.muted },
 });

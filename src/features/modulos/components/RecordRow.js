@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { statusStyle, money } from '../../../utils/format';
 import ActionButton from '../../../components/ActionButton';
 
@@ -18,13 +18,14 @@ export const cellStyle = (c) => {
 
 // Value of one field, used by the table rows and by the phone cards (block = card layout)
 export function CellValue({ kind, value, block }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   if (value === undefined || value === null || value === '') return <Text style={styles.muted}>—</Text>;
   const text = String(value);
 
   if (kind === 'id') return <Text style={styles.idTag}>{text}</Text>;
   if (kind === 'money') return <Text style={styles.money}>{money(value)}</Text>;
   if (kind === 'estado') {
-    const st = statusStyle(text);
+    const st = statusStyle(text, colors);
     return (
       <View style={[styles.pill, block && styles.pillBlock, { backgroundColor: st.bg }]}>
         <View style={[styles.dot, { backgroundColor: st.fg }]} />
@@ -37,6 +38,7 @@ export function CellValue({ kind, value, block }) {
 
 // One row of the table: values of each column + Consultar / Modificar / Eliminar aligned to the right
 export default function RecordRow({ record, columns, compact, striped, last, onView, onEdit, onDelete }) {
+  const { styles } = useThemeStyles(createStyles);
   return (
     <View style={[styles.row, striped && styles.striped, last && styles.last]}>
       {columns.map((c) => (
@@ -45,7 +47,7 @@ export default function RecordRow({ record, columns, compact, striped, last, onV
         </View>
       ))}
 
-      <View style={[styles.cell, styles.actions, { width: compact ? ACTIONS_WIDTH.compact : ACTIONS_WIDTH.full }]}>
+      <View style={[styles.cell, styles.actions, { width: compact ? ACTIONS_WIDTH.compact : ACTIONS_WIDTH.full, flexBasis: compact ? ACTIONS_WIDTH.compact : ACTIONS_WIDTH.full }]}>
         <ActionButton icon="eye" label="Consultar" iconOnly={compact} variant="outline" onPress={() => onView(record)} />
         <ActionButton icon="edit" label="Modificar" iconOnly={compact} variant="outline" onPress={() => onEdit(record)} />
         <ActionButton icon="trash" label="Eliminar" iconOnly={compact} variant="danger" onPress={() => onDelete(record)} />
@@ -54,12 +56,12 @@ export default function RecordRow({ record, columns, compact, striped, last, onV
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', borderBottomColor: colors.border, borderBottomWidth: 1, minHeight: 56 },
-  striped: { backgroundColor: 'rgba(255,255,255,0.025)' },
+  striped: { backgroundColor: colors.stripe },
   last: { borderBottomWidth: 0 },
   cell: { paddingHorizontal: 12, paddingVertical: 10, justifyContent: 'center', alignItems: 'flex-start' },
-  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flexShrink: 0 },
+  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'nowrap', gap: 8, flexGrow: 0, flexShrink: 0 },
   text: { color: colors.text, fontSize: 13 },
   textBlock: { textAlign: 'right', fontWeight: '600' },
   muted: { color: colors.muted, fontSize: 13 },

@@ -20,6 +20,15 @@ import CuentaPagarScreens from '../features/cuentapagar/screens/CuentaPagarScree
 import InfoScreen from '../screens/InfoScreen';
 import NotFoundScreen from '../screens/NotFoundScreen';
 
+const TITLES = {
+  ecommerce: 'Ecommerce', carrito: 'Carrito', perfil: 'Mi perfil', clientes: 'Clientes',
+  proveedores: 'Proveedores', pedidos: 'Pedidos', productos_lista: 'Productos', compras: 'Compras',
+  entregas: 'Entregas', promociones: 'Promociones', notificaciones: 'Notificaciones', pagos: 'Pagos',
+  cuentaporcobrar: 'Cuentas por cobrar', cuentas_por_cobrar: 'Cuentas por cobrar',
+  cuentaporpagar: 'Cuentas por pagar', cuentas_por_pagar: 'Cuentas por pagar',
+  ayuda: 'Centro de ayuda', info: 'Información', NotFound: 'Página no encontrada',
+};
+
 function InfoRoute({ route }) {
   const { title = 'Información', text = '', icon = 'help' } = route?.params || {};
   return <InfoScreen title={title} text={text} icon={icon} />;
@@ -70,7 +79,7 @@ export function createAppRoutes(onRouteChange) {
     { name: 'ayuda', component: tracked('ayuda', HelpCenterScreen) },
     { name: 'info', component: tracked('info', InfoRoute) },
     { name: 'NotFound', component: tracked('NotFound', NotFoundScreen) },
-  ];
+  ].map((route) => ({ ...route, title: TITLES[route.name] || 'Naty’s' }));
 }
 
 export const stackScreenOptions = {

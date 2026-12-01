@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator, TouchableOpacity, Alert } from 'react-native';
 import { Page, PageHeader } from '../../../components/Page';
 import SearchBar from '../../../components/SearchBar';
 import Pagination from '../../../components/Pagination';
@@ -9,15 +9,16 @@ import ClienteViewModal from '../components/ClienteViewModal';
 import ClienteCreateModal from '../components/ClienteCreateModal';
 import ClienteEditModal from '../components/ClienteEditModal';
 import CustomAlert from '../../../components/CustomAlert'; // <--- 1. Importa tu alerta personalizada
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { useLayout } from '../../../utils/layout';
 
 export default function ClienteScreens() {
+  const { colors, styles } = useThemeStyles(createStyles);
   const [clientes, setClientes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [textoFiltrado, setTextoFiltrado] = useState('');
-  
+
   // Paginación
   const [currentPage, setCurrentPage] = useState(1);
   const [recordsPerPage, setRecordsPerPage] = useState(10);
@@ -83,11 +84,11 @@ export default function ClienteScreens() {
   const handleEditSubmit = async (formData) => {
     try {
       const response = await modificarCliente(formData);
-      
+
       if (response.status || response.success) {
         showAlertBox('success', '¡Actualizado!', response.msj || 'Cliente actualizado correctamente en el sistema.');
-        setEditModalVisible(false); 
-        cargarClientes(); 
+        setEditModalVisible(false);
+        cargarClientes();
       } else {
         showAlertBox('error', 'Error', response.message || response.msj || 'No se pudo actualizar el cliente.');
       }
@@ -128,9 +129,9 @@ export default function ClienteScreens() {
 
   // Filtrado
   const q = textoFiltrado.trim().toLowerCase();
-  const filtered = clientes.filter(c => 
-    c.nombre_cliente.toLowerCase().includes(q) || 
-    String(c.id_cliente).includes(q) || 
+  const filtered = clientes.filter(c =>
+    c.nombre_cliente.toLowerCase().includes(q) ||
+    String(c.id_cliente).includes(q) ||
     c.sector.toLowerCase().includes(q)
   );
 
@@ -151,7 +152,7 @@ export default function ClienteScreens() {
   return (
     <Page>
       <PageHeader icon="users" title="Gestión de Clientes" crumb="Inicio  ›  Clientes" />
-      
+
       <View style={[styles.toolbar, isPhone && styles.toolbarPhone]}>
         <View style={styles.leftTools}>
           <TouchableOpacity style={styles.btnNuevo} onPress={() => setCreateModalVisible(true)}>
@@ -167,18 +168,18 @@ export default function ClienteScreens() {
         <Text style={styles.error}>{error}</Text>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.tableScroll}>
+          <View style={styles.tableContainer}>
             {paginatedData.length > 0 ? (
-              <ClienteTable 
-                clientes={paginatedData} 
+              <ClienteTable
+                clientes={paginatedData}
                 onView={(c) => { setSelectedCliente(c); setViewModalVisible(true); }}
                 onEdit={(c) => { setSelectedCliente(c); setEditModalVisible(true); }}
                 onDelete={handleDelete}
               />
             ) : <Text style={styles.noResults}>No se encontraron clientes.</Text>}
-          </ScrollView>
+          </View>
 
-          <Pagination 
+          <Pagination
             page={currentPage}
             pages={totalPages}
             onPage={(p) => setCurrentPage(p)}
@@ -195,7 +196,7 @@ export default function ClienteScreens() {
       <ClienteEditModal visible={editModalVisible} cliente={selectedCliente} onClose={() => setEditModalVisible(false)} onSubmit={handleEditSubmit} />
 
       {/* 2. Componente de Alerta Estilo SweetAlert */}
-      <CustomAlert 
+      <CustomAlert
         visible={alertVisible}
         type={alertConfig.type}
         title={alertConfig.title}
@@ -206,16 +207,16 @@ export default function ClienteScreens() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
-  toolbarPhone: { marginBottom: 12 },
+  toolbarPhone: { flexDirection: 'column', alignItems: 'stretch', marginBottom: 12 },
   leftTools: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   btnNuevo: { backgroundColor: colors.red, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 6 },
   btnNuevoText: { color: '#ffffff', fontWeight: 'bold', fontSize: 13 },
   searchWide: { width: 300, maxWidth: '100%', backgroundColor: colors.card },
-  searchPhone: { flex: 1, backgroundColor: colors.card },
-  tableScroll: { width: '100%' },
+  searchPhone: { width: '100%', backgroundColor: colors.card },
+  tableContainer: { width: '100%', minWidth: 0 },
   loading: { marginVertical: 40 },
-  error: { color: '#f87171', textAlign: 'center', padding: 24 },
+  error: { color: colors.redSoft, textAlign: 'center', padding: 24 },
   noResults: { padding: 24, textAlign: 'center', color: colors.muted },
 });

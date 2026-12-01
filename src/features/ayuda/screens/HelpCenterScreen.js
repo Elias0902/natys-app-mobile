@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { useLayout } from '../../../utils/layout';
 import { Page, PageHeader } from '../../../components/Page';
 import SearchBar from '../../../components/SearchBar';
@@ -154,6 +154,7 @@ const searchText = (section) => [
 ].join(' ').toLowerCase();
 
 export default function HelpCenterScreen() {
+  const { colors, styles: s } = useThemeStyles(createStyles);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState({ bienvenida: true });
   const { isPhone } = useLayout();
@@ -227,7 +228,7 @@ export default function HelpCenterScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   hero: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: 16, marginBottom: 14 },
   heroPhone: { flexDirection: 'column', alignItems: 'flex-start' },
   logo: { width: 96, height: 56 },

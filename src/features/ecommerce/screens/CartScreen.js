@@ -13,7 +13,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { isPhone as isValidPhone, lengthBetween } from '../../../utils/validation';
 import { money } from '../../../utils/format';
 import { useLayout } from '../../../utils/layout';
@@ -67,6 +67,7 @@ const RULES = {
 
 // Orders need at least 100 boxes, so the quantity can be typed. Applied when leaving the field.
 function QtyInput({ qty, onSet }) {
+  const { styles: s } = useThemeStyles(createStyles);
   const [text, setText] = useState(String(qty));
   const commit = () => {
     const n = parseInt(text, 10);
@@ -89,6 +90,7 @@ function QtyInput({ qty, onSet }) {
 
 // Cart first, then "Finalizar pedido" with the same fields as the web checkout.
 export default function CartScreen() {
+  const { colors, styles: s } = useThemeStyles(createStyles);
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const cart = useSelector(selectCart);
@@ -435,30 +437,30 @@ export default function CartScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   qInput: { width: 48, textAlign: 'center', color: colors.text, fontWeight: '700', paddingVertical: 4, borderColor: colors.border, borderWidth: 1, borderRadius: 6 },
   hint: { color: colors.muted, fontSize: 12 },
   input: { color: colors.text, backgroundColor: colors.bg, borderColor: colors.border, borderWidth: 1, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 },
-  inputError: { borderColor: '#f87171' },
+  inputError: { borderColor: colors.redSoft },
   textArea: { minHeight: 74, textAlignVertical: 'top' },
   label: { color: colors.text, fontSize: 13, fontWeight: '700', marginTop: 10, marginBottom: 6 },
-  fieldError: { color: '#f87171', fontSize: 11, marginTop: 4 },
-  error: { color: '#f87171', fontSize: 13, textAlign: 'center' },
+  fieldError: { color: colors.redSoft, fontSize: 11, marginTop: 4 },
+  error: { color: colors.redSoft, fontSize: 13, textAlign: 'center' },
   empty: { alignItems: 'center', gap: 14, backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, paddingVertical: 40, paddingHorizontal: 20 },
   emptyTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   layout: { gap: 16 },
   layoutRow: { flexDirection: 'row', alignItems: 'flex-start' },
   list: { gap: 10 },
-  listWide: { flex: 1 },
+  listWide: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, padding: 12 },
-  thumb: { width: 44, height: 44, borderRadius: 8, backgroundColor: '#1e293b', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  thumb: { width: 44, height: 44, borderRadius: 8, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   thumbImage: { width: '100%', height: '100%' },
-  info: { flex: 1 },
+  info: { flex: 1, minWidth: 0 },
   name: { color: colors.text, fontWeight: '600', fontSize: 13 },
   price: { color: colors.muted, fontSize: 11, marginTop: 2 },
   qty: { flexDirection: 'row', alignItems: 'center' },
   qBtn: { width: 28, height: 28, borderRadius: 14, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  sub: { color: '#fbbf24', fontWeight: '800', minWidth: 64, textAlign: 'right' },
+  sub: { color: colors.warning, fontWeight: '800', minWidth: 64, textAlign: 'right' },
   summary: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, padding: 16, gap: 10 },
   summaryWide: { width: 320 },
   summaryTitle: { color: colors.text, fontSize: 16, fontWeight: '800', marginBottom: 4 },

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import RecordRow, { ACTIONS_WIDTH, COL, cellStyle } from './RecordRow';
 
 const PANEL_CHROME = 34; // border + padding of the "Consulta de ..." panel
@@ -20,6 +20,7 @@ export function tableMode(columns, { isPhone, contentWidth }) {
 
 // Table of the module (desktop / tablet): header + one RecordRow per record of the current page
 export default function RecordTable({ rows, columns, idKey, compact, loading, onView, onEdit, onDelete }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   const actionsWidth = compact ? ACTIONS_WIDTH.compact : ACTIONS_WIDTH.full;
 
   return (
@@ -30,7 +31,7 @@ export default function RecordTable({ rows, columns, idKey, compact, loading, on
             <Text style={styles.headText} numberOfLines={1}>{c.label}</Text>
           </View>
         ))}
-        <View style={[styles.headCell, styles.headActions, { width: actionsWidth }]}>
+        <View style={[styles.headCell, styles.headActions, { width: actionsWidth, flexBasis: actionsWidth }]}>
           <Text style={styles.headText}>Acciones</Text>
         </View>
       </View>
@@ -58,11 +59,11 @@ export default function RecordTable({ rows, columns, idKey, compact, loading, on
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   table: { borderColor: colors.border, borderWidth: 1, borderRadius: 10, overflow: 'hidden' },
   headRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.head, borderBottomColor: colors.border, borderBottomWidth: 1 },
   headCell: { paddingHorizontal: 12, paddingVertical: 13, justifyContent: 'center' },
-  headActions: { alignItems: 'flex-end', flexShrink: 0 },
+  headActions: { alignItems: 'flex-end', flexGrow: 0, flexShrink: 0 },
   headText: { color: colors.text, fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.4 },
   loading: { marginVertical: 28 },
   noResults: { textAlign: 'center', marginVertical: 28, fontSize: 14, color: colors.muted },

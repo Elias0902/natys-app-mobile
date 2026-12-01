@@ -38,8 +38,8 @@ export async function getTasas() {
   ]);
 
   const filas = [
-    toRow('BCV', oficial),
     toRow('USDT', paralelo),
+    toRow('BCV', oficial),
   ].filter(Boolean);
 
   if (filas.length === 0) throw new Error('No se pudieron cargar las tasas del dólar.');

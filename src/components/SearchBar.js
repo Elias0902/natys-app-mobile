@@ -1,10 +1,11 @@
 import React from 'react';
 import { StyleSheet, View, TextInput } from 'react-native';
-import { colors } from '../utils/theme';
+import { useThemeStyles } from '../utils/theme';
 import Icon from './Icon';
 
 // Controlled search input: the text lives in the parent (FilterableProductTable / FilterableRecordTable)
 export default function SearchBar({ filterText, onChangeText, placeholder = 'Buscar...', style }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   return (
     <View style={[styles.box, style]}>
       <Icon name="search" size={16} color={colors.muted} />
@@ -19,7 +20,7 @@ export default function SearchBar({ filterText, onChangeText, placeholder = 'Bus
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   box: {
     flexDirection: 'row',
     alignItems: 'center',

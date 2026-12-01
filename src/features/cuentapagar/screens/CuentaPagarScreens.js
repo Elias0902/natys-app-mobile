@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, ScrollView } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import { Page, PageHeader } from '../../../components/Page';
 import SearchBar from '../../../components/SearchBar';
 import Pagination from '../../../components/Pagination';
@@ -9,7 +9,7 @@ import CuentaPagarTable from '../components/CuentaPagarTable';
 import CuentaPagarViewModal from '../components/CuentaPagarViewModal';
 import PagoFormModal from '../../pagos/components/PagoFormModal';
 import CustomAlert from '../../../components/CustomAlert';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { useLayout } from '../../../utils/layout';
 
 const hoy = () => {
@@ -27,6 +27,7 @@ const pagoInicialAbono = (cuenta) => ({
 });
 
 export default function CuentaPagarScreens() {
+  const { colors, styles } = useThemeStyles(createStyles);
   const [cuentas, setCuentas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -124,7 +125,7 @@ export default function CuentaPagarScreens() {
         <Text style={styles.error}>{error}</Text>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={true} style={styles.tableScroll}>
+          <View style={styles.tableContainer}>
             {paginatedData.length > 0 ? (
               <CuentaPagarTable
                 cuentas={paginatedData}
@@ -132,7 +133,7 @@ export default function CuentaPagarScreens() {
                 onAbonar={(c) => { setSelectedCuenta(c); setAbonoModalVisible(true); }}
               />
             ) : <Text style={styles.noResults}>No se encontraron cuentas por pagar.</Text>}
-          </ScrollView>
+          </View>
 
           <Pagination
             page={currentPage}
@@ -170,13 +171,13 @@ export default function CuentaPagarScreens() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 },
-  toolbarPhone: { marginBottom: 12 },
+  toolbarPhone: { flexDirection: 'column', alignItems: 'stretch', marginBottom: 12 },
   searchWide: { flex: 1, maxWidth: 480, backgroundColor: colors.card },
-  searchPhone: { flex: 1, backgroundColor: colors.card },
-  tableScroll: { width: '100%' },
+  searchPhone: { width: '100%', backgroundColor: colors.card },
+  tableContainer: { width: '100%', minWidth: 0 },
   loading: { marginVertical: 40 },
-  error: { color: '#f87171', textAlign: 'center', padding: 24 },
+  error: { color: colors.redSoft, textAlign: 'center', padding: 24 },
   noResults: { padding: 24, textAlign: 'center', color: colors.muted },
 });

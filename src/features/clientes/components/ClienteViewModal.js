@@ -1,9 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Modal, ScrollView, Image } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { BASE_URL } from '../../../utils/config';
 
 export default function ClienteViewModal({ visible, cliente, onClose }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   if (!cliente) return null;
 
   const serverRoot = BASE_URL.replace('/api', '');
@@ -54,11 +55,11 @@ export default function ClienteViewModal({ visible, cliente, onClose }) {
             </View>
             <View style={styles.detailItem}>
               <Text style={styles.detailLabel}>Días de Crédito:</Text>
-              <Text style={[styles.detailValue, { color: '#fbbf24', fontWeight: 'bold' }]}>{cliente.dias_credito} días</Text>
+              <Text style={[styles.detailValue, { color: colors.warning, fontWeight: 'bold' }]}>{cliente.dias_credito} días</Text>
             </View>
             <View style={styles.detailItem}>
               <Text style={styles.detailLabel}>Estado:</Text>
-              <Text style={[styles.detailValue, { color: cliente.estado_cliente === 'Activo' ? '#22c55e' : '#f87171', fontWeight: 'bold' }]}>
+              <Text style={[styles.detailValue, { color: cliente.estado_cliente === 'Activo' ? colors.successText : colors.redSoft, fontWeight: 'bold' }]}>
                 {cliente.estado_cliente}
               </Text>
             </View>
@@ -81,15 +82,15 @@ export default function ClienteViewModal({ visible, cliente, onClose }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.7)', justifyContent: 'center', alignItems: 'center', padding: 16 },
   modalContent: { backgroundColor: colors.card, width: '100%', maxWidth: 500, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', padding: 20, maxHeight: '90%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 12, marginBottom: 12 },
-  modalTitle: { fontSize: 16, fontWeight: 'bold', color: colors.text },
+  modalTitle: { flex: 1, minWidth: 0, marginRight: 12, fontSize: 16, fontWeight: 'bold', color: colors.text },
   closeButton: { fontSize: 18, color: colors.muted, fontWeight: 'bold' },
   modalBody: { gap: 10 },
   avatarWrapper: { alignItems: 'center', marginBottom: 16, borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 16 },
-  avatarContainer: { width: 70, height: 70, borderRadius: 35, backgroundColor: '#0f172a', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: colors.border, marginBottom: 8 },
+  avatarContainer: { width: 70, height: 70, borderRadius: 35, backgroundColor: colors.input, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: colors.border, marginBottom: 8 },
   avatar: { width: '100%', height: '100%' },
   avatarFallback: { fontSize: 28 },
   clientNameTitle: { fontSize: 16, fontWeight: 'bold', color: colors.text, marginBottom: 4 },

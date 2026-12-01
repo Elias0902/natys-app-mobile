@@ -6,11 +6,12 @@ import { Page, PageHeader } from '../../../components/Page';
 import ActionButton from '../../../components/ActionButton';
 import FilterableProductTable from '../components/FilterableProductTable';
 import { getProductos } from '../services/ecommerceApi';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { addItem, selectCart, selectCartCount } from '../../../store/cartSlice';
 
 // Loads the products and reads the cart from Redux.
 export default function EcommerceScreen() {
+  const { colors, styles } = useThemeStyles(createStyles);
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const cart = useSelector(selectCart);
@@ -40,7 +41,7 @@ export default function EcommerceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   loading: { marginVertical: 40 },
   error: { color: colors.redSoft, textAlign: 'center', padding: 24 },
 });

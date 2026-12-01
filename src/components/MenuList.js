@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MENU, menuFor } from '../navigation/menu';
-import { colors } from '../utils/theme';
+import { useThemeStyles } from '../utils/theme';
 import Icon from './Icon';
 
 const groupOf = (key) => MENU.find((m) => m.children?.some((c) => c.key === key))?.label;
 
 // Menu items, shared by the phone drawer and the desktop sidebar
 export default function MenuList({ user, current, onSelect, onLogout }) {
+  const { colors, styles: s } = useThemeStyles(createStyles);
   const [open, setOpen] = useState({});
 
   // The group containing the active screen stays open without mutating state in an effect.
@@ -58,7 +59,7 @@ export default function MenuList({ user, current, onSelect, onLogout }) {
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   list: { gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11, paddingHorizontal: 12, borderRadius: 8 },
   rowActive: { backgroundColor: 'rgba(220,38,38,0.14)' },

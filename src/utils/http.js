@@ -9,13 +9,15 @@ export const setSessionExpiredHandler = (handler) => {
 };
 
 export async function request(endpoint, options = {}) {
+  const { allowEmpty = false, ...requestOptions } = options;
   const url = endpoint.startsWith('http') ? endpoint : `${BASE_URL}/index.php?url=${endpoint}`;
 
   const token = await getToken();
 
   const headers = {
     'Content-Type': 'application/json',
-    ...(options.headers || {}),
+    Accept: 'application/json',
+    ...(requestOptions.headers || {}),
   };
 
   if (token) {
@@ -23,7 +25,7 @@ export async function request(endpoint, options = {}) {
   }
 
   const config = {
-    ...options,
+    ...requestOptions,
     headers,
   };
 
@@ -40,10 +42,29 @@ export async function request(endpoint, options = {}) {
       if (sessionExpiredHandler) {
         sessionExpiredHandler(); // Dispara la notificación y el cierre de sesión en el navegador/app
       }
-      throw new Error('Tu sesión ha expirado.');
+      const error = new Error('Tu sesión ha expirado.');
+      error.status = 401;
+      throw error;
     }
 
-    const json = await response.json();
+    const text = (await response.text()).trim();
+    if (!text && response.ok && (allowEmpty || response.status === 204)) return null;
+
+    let json;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      const error = new Error(`El servidor devolvió una respuesta no válida (HTTP ${response.status}).`);
+      error.status = response.status;
+      throw error;
+    }
+
+    if (!response.ok || !text) {
+      const detail = Array.isArray(json) ? json[0] : json;
+      const error = new Error(detail?.message || detail?.msj || (!text ? 'El servidor devolvió una respuesta vacía.' : `No se pudo completar la petición (HTTP ${response.status}).`));
+      error.status = response.status;
+      throw error;
+    }
     return json;
   } catch (error) {
     console.error(`Error en la petición [${endpoint}]:`, error);

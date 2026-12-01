@@ -1,3 +1,4 @@
+import { useThemeStyles } from '../../../utils/theme';
 import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
@@ -8,6 +9,7 @@ import { isDate, isEmail, isNonNegative, isPhone, isRif } from '../../../utils/v
 
 // "Registrar" (record = null) y "Modificar" (record = fila a editar).
 export default function RecordFormModal({ visible, config, record, moduleLabel, onClose, onSave }) {
+  const { styles } = useThemeStyles(createStyles);
   const isEdit = !!record;
   const [saving, setSaving] = useState(false);
   const [serverError, setServerError] = useState('');
@@ -114,6 +116,6 @@ export default function RecordFormModal({ visible, config, record, moduleLabel, 
   );
 }
 
-const styles = StyleSheet.create({
-  serverError: { color: '#f87171', textAlign: 'center', marginTop: 4 },
+const createStyles = (colors) => StyleSheet.create({
+  serverError: { color: colors.redSoft, textAlign: 'center', marginTop: 4 },
 });

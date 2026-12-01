@@ -22,6 +22,7 @@
     "react-redux": "^9.3.1"
   },
   "scripts": {
+    "test": "node --test tests/*.test.cjs",
     "dev": "expo start --web",
     "start": "expo start",
     "android": "expo start --android",

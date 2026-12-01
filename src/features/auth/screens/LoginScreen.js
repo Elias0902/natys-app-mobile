@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 import {
   View,
   Text,
@@ -12,11 +13,12 @@ import {
   Easing,
   Image,
   useWindowDimensions,
+  Platform,
 } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { signup, resetPassword } from '../services/authApi';
 import { LANDING_URL } from '../../../utils/config';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import {
   digitsOnly,
   inList,
@@ -28,6 +30,7 @@ import {
   lengthBetween,
 } from '../../../utils/validation';
 import LoginIllustration from '../components/LoginIllustration';
+import ThemeToggle from '../../../components/ThemeToggle';
 
 // Tres vistas: login | signup | reset. En pantallas anchas ilustración y formulario se intercambian.
 const MODES = {
@@ -114,6 +117,7 @@ const SIGNUP_RULES = {
 };
 
 function Field({ icon, right, error, ...props }) {
+  const { colors, styles: s } = useThemeStyles(createStyles);
   return (
     <View style={s.fieldWrap}>
       <View style={s.field}>
@@ -132,6 +136,7 @@ function Field({ icon, right, error, ...props }) {
 }
 
 function Choice({ options, value, onChange, error }) {
+  const { styles: s } = useThemeStyles(createStyles);
   return (
     <View>
       <View style={s.choices}>
@@ -151,9 +156,12 @@ function Choice({ options, value, onChange, error }) {
 }
 
 export default function LoginScreen({ notice = '', onLogin, onClearNotice = () => {} }) {
+  const { styles: s } = useThemeStyles(createStyles);
   const { width } = useWindowDimensions();
   const wide = width >= 760;
   const [mode, setMode] = useState('login');
+  const navigation = useNavigation();
+  useEffect(() => { navigation.setOptions({ title: MODES[mode].title }); }, [mode, navigation]);
   const [show, setShow] = useState(false);
   const [globalError, setGlobalError] = useState('');
   const [localInfo, setLocalInfo] = useState('');
@@ -186,15 +194,15 @@ export default function LoginScreen({ notice = '', onLogin, onClearNotice = () =
     setLocalInfo('');
     reset(DEFAULT_VALUES);
 
-    Animated.timing(fade, { toValue: 0, duration: 140, useNativeDriver: true }).start(() => {
+    Animated.timing(fade, { toValue: 0, duration: 140, useNativeDriver: Platform.OS !== 'web' }).start(() => {
       setMode(next);
-      Animated.timing(fade, { toValue: 1, duration: 260, useNativeDriver: true }).start();
+      Animated.timing(fade, { toValue: 1, duration: 260, useNativeDriver: Platform.OS !== 'web' }).start();
     });
     Animated.timing(slide, {
       toValue: MODES[next].side,
       duration: 520,
       easing: Easing.inOut(Easing.cubic),
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     }).start();
   };
 
@@ -441,6 +449,11 @@ export default function LoginScreen({ notice = '', onLogin, onClearNotice = () =
   );
 
   return (
+    <View style={s.shell}>
+      <View style={s.authHeader}>
+        <Image source={require('../../../../assets/logo-clean.png')} style={s.headerLogo} resizeMode="contain" />
+        <ThemeToggle />
+      </View>
     <ScrollView style={s.page} contentContainerStyle={s.pageInner} keyboardShouldPersistTaps="handled">
       <View style={[s.blob, { top: -80, right: -60 }]} />
       <View style={[s.blob, { bottom: -100, left: -80, width: 260, height: 260 }]} />
@@ -467,11 +480,15 @@ export default function LoginScreen({ notice = '', onLogin, onClearNotice = () =
         </View>
       )}
     </ScrollView>
+    </View>
   );
 }
 
-const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#12070b' },
+const createStyles = (colors) => StyleSheet.create({
+  shell: { flex: 1, minWidth: 0, width: '100%', backgroundColor: colors.loginBg },
+  authHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.sidebar, borderBottomWidth: 1, borderBottomColor: colors.border, paddingHorizontal: 20, paddingVertical: 10 },
+  headerLogo: { width: 70, height: 40 },
+  page: { flex: 1, minWidth: 0, overflow: 'hidden', backgroundColor: colors.loginBg },
   pageInner: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 16 },
   blob: { position: 'absolute', width: 320, height: 320, borderRadius: 160, backgroundColor: '#7f1d1d', opacity: 0.45 },
   card: { width: '100%', maxWidth: 420, backgroundColor: colors.card, borderRadius: 24, overflow: 'hidden', borderColor: colors.border, borderWidth: 1 },
@@ -488,7 +505,7 @@ const s = StyleSheet.create({
   fieldWrap: { marginBottom: 2 },
   field: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.bg, borderColor: colors.border, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, marginBottom: 12 },
   icon: { fontSize: 15, marginRight: 8 },
-  input: { flex: 1, color: colors.text, paddingVertical: 13, outlineStyle: 'none' },
+  input: { flex: 1, minWidth: 0, backgroundColor: 'transparent', color: colors.text, paddingVertical: 13, outlineStyle: 'none' },
   toggle: { color: colors.red, fontWeight: '700', fontSize: 12 },
   groupLabel: { color: colors.muted, fontSize: 12, fontWeight: '700', marginBottom: 8, marginTop: 2 },
   choices: { flexDirection: 'row', gap: 8, marginBottom: 12 },
@@ -498,10 +515,10 @@ const s = StyleSheet.create({
   choiceTextOn: { color: '#fff' },
   link: { color: colors.red, fontWeight: '700', fontSize: 12 },
   muted: { color: colors.muted, fontSize: 12 },
-  fieldError: { color: '#f87171', fontSize: 11, marginTop: -8, marginBottom: 6 },
-  fieldErrorChoice: { color: '#f87171', fontSize: 11, marginTop: -8, marginBottom: 6 },
-  error: { color: '#f87171', marginBottom: 10, textAlign: 'center', fontSize: 13 },
-  info: { color: '#4ade80', marginBottom: 10, textAlign: 'center', fontSize: 13 },
+  fieldError: { color: colors.redSoft, fontSize: 11, marginTop: -8, marginBottom: 6 },
+  fieldErrorChoice: { color: colors.redSoft, fontSize: 11, marginTop: -8, marginBottom: 6 },
+  error: { color: colors.redSoft, marginBottom: 10, textAlign: 'center', fontSize: 13 },
+  info: { color: colors.successText, marginBottom: 10, textAlign: 'center', fontSize: 13 },
   btn: { backgroundColor: colors.red, borderRadius: 12, padding: 14, alignItems: 'center' },
   btnText: { color: '#fff', fontWeight: '800', fontSize: 15 },
   switchRow: { alignItems: 'center', marginVertical: 14 },

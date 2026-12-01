@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Modal, ScrollView, TextInput } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { firstError, isBlank, isDate, isInteger, isNonNegative, isPositive } from '../../../utils/validation';
 import { getProveedoresSelect } from '../../proveedores/services/ProveedorServices';
 import { getMateriasPrimasSelect, getEstadosPagoSelect } from '../services/CompraServices';
@@ -8,6 +8,7 @@ import { getMateriasPrimasSelect, getEstadosPagoSelect } from '../services/Compr
 const filaVacia = () => ({ materia: '', cantidad: '', precio: '' });
 
 export default function CompraCreateModal({ visible, onClose, onSubmit }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   const [form, setForm] = useState({
     id_proveedor: '',
     dias_credito: '0',
@@ -257,33 +258,33 @@ export default function CompraCreateModal({ visible, onClose, onSubmit }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.7)', justifyContent: 'center', alignItems: 'center', padding: 16 },
   modalContent: { backgroundColor: colors.card, width: '100%', maxWidth: 500, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', padding: 20, maxHeight: '90%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 12, marginBottom: 12 },
-  modalTitle: { fontSize: 16, fontWeight: 'bold', color: colors.text },
+  modalTitle: { flex: 1, minWidth: 0, marginRight: 12, fontSize: 16, fontWeight: 'bold', color: colors.text },
   closeButton: { fontSize: 18, color: colors.muted, fontWeight: 'bold' },
   modalBody: { gap: 12 },
   rowInputs: { flexDirection: 'row', gap: 10 },
   inputGroup: { gap: 4 },
   label: { fontSize: 12, color: colors.muted, fontWeight: '600' },
-  input: { backgroundColor: '#0f172a', borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, color: colors.text, fontSize: 14 },
+  input: { backgroundColor: colors.input, borderWidth: 1, borderColor: colors.border, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 10, color: colors.text, fontSize: 14 },
   textArea: { height: 70, textAlignVertical: 'top' },
   sectionTitle: { fontSize: 13, fontWeight: 'bold', color: colors.text, marginTop: 8 },
   optionsRow: { flexDirection: 'row', gap: 6, marginVertical: 4 },
-  optionBtn: { paddingVertical: 6, paddingHorizontal: 12, backgroundColor: '#0f172a', borderWidth: 1, borderColor: colors.border, borderRadius: 6, alignItems: 'center' },
-  optionBtnLarge: { paddingVertical: 6, paddingHorizontal: 10, backgroundColor: '#0f172a', borderWidth: 1, borderColor: colors.border, borderRadius: 6, alignItems: 'center', maxWidth: 190 },
+  optionBtn: { paddingVertical: 6, paddingHorizontal: 12, backgroundColor: colors.input, borderWidth: 1, borderColor: colors.border, borderRadius: 6, alignItems: 'center' },
+  optionBtnLarge: { paddingVertical: 6, paddingHorizontal: 10, backgroundColor: colors.input, borderWidth: 1, borderColor: colors.border, borderRadius: 6, alignItems: 'center', maxWidth: 190 },
   optionSelected: { backgroundColor: colors.red, borderColor: colors.red },
   optionText: { color: colors.muted, fontSize: 12, fontWeight: 'bold' },
   optionTextSelected: { color: '#ffffff' },
   detailBlock: { gap: 4, borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 8 },
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   detalleCorto: { flex: 1 },
-  removeRow: { color: '#f87171', fontSize: 16, fontWeight: 'bold' },
+  removeRow: { color: colors.redSoft, fontSize: 16, fontWeight: 'bold' },
   btnAgregar: { alignSelf: 'flex-start', paddingVertical: 6 },
-  btnAgregarText: { color: '#fca5a5', fontSize: 12, fontWeight: '700' },
-  modalFooter: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 16, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
-  btnCancel: { backgroundColor: '#334155', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 6 },
+  btnAgregarText: { color: colors.redSoft, fontSize: 12, fontWeight: '700' },
+  modalFooter: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10, marginTop: 16, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
+  btnCancel: { backgroundColor: colors.surface, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 6 },
   btnCancelText: { color: colors.text, fontWeight: 'bold', fontSize: 13 },
   btnSubmit: { backgroundColor: colors.red, paddingVertical: 10, paddingHorizontal: 16, borderRadius: 6 },
   btnSubmitText: { color: '#ffffff', fontWeight: 'bold', fontSize: 13 },

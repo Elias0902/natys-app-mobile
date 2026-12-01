@@ -19,7 +19,7 @@ import Sidebar from '../components/Sidebar';
 import Header from '../components/Header';
 import { getTasas } from '../api/tasaApi';
 import { setSessionExpiredHandler } from '../utils/http';
-import { colors } from '../utils/theme';
+import { useTheme, useThemeStyles } from '../utils/theme';
 import { LayoutContext, computeLayout } from '../utils/layout';
 
 import { createAppRoutes, stackScreenOptions } from './routes';
@@ -39,6 +39,7 @@ const Stack = createNativeStackNavigator();
 const CART = { key: 'carrito', label: 'Carrito', icon: 'cart' };
 
 function LoginRoute() {
+  const { mode } = useTheme();
   const dispatch = useDispatch();
   const notice = useSelector(selectLoginNotice);
   const handleLogin = (username, password) =>
@@ -46,7 +47,7 @@ function LoginRoute() {
 
   return (
     <>
-      <StatusBar style="light" />
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <LoginScreen
         notice={notice}
         onLogin={handleLogin}
@@ -57,6 +58,7 @@ function LoginRoute() {
 }
 
 function MainShell() {
+  const { mode, styles: s } = useThemeStyles(createStyles);
   const dispatch = useDispatch();
   const user = useSelector(selectUser);
   const cartCount = useSelector(selectCartCount);
@@ -118,7 +120,7 @@ function MainShell() {
   return (
     <LayoutContext.Provider value={layout}>
       <SafeAreaView style={s.container}>
-        <StatusBar style="light" />
+        <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
 
         <View onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
           <Header
@@ -137,8 +139,8 @@ function MainShell() {
           )}
           <View style={s.body}>
             <Stack.Navigator key="main-stack" screenOptions={stackScreenOptions}>
-              {routes.map(({ name, component }) => (
-                <Stack.Screen key={name} name={name} component={component} />
+              {routes.map(({ name, title, component }) => (
+                <Stack.Screen key={name} name={name} component={component} options={{ title }} />
               ))}
             </Stack.Navigator>
           </View>
@@ -173,6 +175,7 @@ function MainShell() {
 }
 
 export default function AppNavigator() {
+  const { mode, colors, styles: s } = useThemeStyles(createStyles);
   const dispatch = useDispatch();
   const checkingSession = useSelector(selectCheckingSession);
   const user = useSelector(selectUser);
@@ -186,7 +189,7 @@ export default function AppNavigator() {
   if (checkingSession) {
     return (
       <View style={[s.container, s.center]}>
-        <StatusBar style="light" />
+        <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
         <ActivityIndicator color={colors.red} size="large" />
       </View>
     );
@@ -199,17 +202,17 @@ export default function AppNavigator() {
       screenOptions={stackScreenOptions}
     >
       {user ? (
-        <Stack.Screen name="Main" component={MainShell} />
+        <Stack.Screen name="Main" component={MainShell} options={{ title: 'Sistema' }} />
       ) : (
-        <Stack.Screen name="Login" component={LoginRoute} />
+        <Stack.Screen name="Login" component={LoginRoute} options={{ title: 'Inicio de sesión' }} />
       )}
     </Stack.Navigator>
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   center: { alignItems: 'center', justifyContent: 'center' },
-  main: { flex: 1, flexDirection: 'row' },
-  body: { flex: 1 },
+  main: { flex: 1, minWidth: 0, flexDirection: 'row' },
+  body: { flex: 1, minWidth: 0 },
 });

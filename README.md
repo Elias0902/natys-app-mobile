@@ -50,4 +50,13 @@ php/               endpoints to add to natys-larence
 - **Desktop (≥ 1024px):** fixed sidebar, one-row header, records in a table with the actions aligned on the right.
 - **Tablet (768–1023px):** drawer menu, compact table (icon buttons).
 - **Phone (< 768px):** drawer menu, one card per record (ID on top, label · value rows, actions at the bottom).
-- The content of every screen is centered and never wider than 1280px (`CONTENT_MAX_WIDTH` in `src/layout.js`).
+- Every module uses the available width with shared gutters; responsive tables measure their container and switch to cards when columns do not fit. They do not need a horizontal scroll wrapper.
+- The sun/moon button in the login header and application header controls the same saved light/dark preference (`@natys_theme`). Dark is the initial default.
+- Exchange rates appear in this order: USDT, BCV.
+
+## Regression checks
+
+```sh
+npm test
+npx expo export --platform web
+```

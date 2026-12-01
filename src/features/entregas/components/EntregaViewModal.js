@@ -1,8 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, Modal, ScrollView } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 
 export default function EntregaViewModal({ visible, entrega, onClose }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   if (!entrega) return null;
 
   return (
@@ -39,7 +40,7 @@ export default function EntregaViewModal({ visible, entrega, onClose }) {
             </View>
             <View style={styles.detailItem}>
               <Text style={styles.detailLabel}>Número de Cajas:</Text>
-              <Text style={[styles.detailValue, { color: '#facc15', fontWeight: 'bold' }]}>{entrega.num_cajas} cajas</Text>
+              <Text style={[styles.detailValue, { color: colors.warning, fontWeight: 'bold' }]}>{entrega.num_cajas} cajas</Text>
             </View>
             <View style={styles.detailItem}>
               <Text style={styles.detailLabel}>Fechas:</Text>
@@ -47,7 +48,7 @@ export default function EntregaViewModal({ visible, entrega, onClose }) {
             </View>
             <View style={styles.detailItem}>
               <Text style={styles.detailLabel}>Estado:</Text>
-              <Text style={[styles.detailValue, { color: '#4ade80', fontWeight: 'bold' }]}>{entrega.estado}</Text>
+              <Text style={[styles.detailValue, { color: colors.successText, fontWeight: 'bold' }]}>{entrega.estado}</Text>
             </View>
             <View style={styles.detailItem}>
               <Text style={styles.detailLabel}>Observaciones:</Text>
@@ -64,11 +65,11 @@ export default function EntregaViewModal({ visible, entrega, onClose }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.7)', justifyContent: 'center', alignItems: 'center', padding: 16 },
   modalContent: { backgroundColor: colors.card, width: '100%', maxWidth: 500, borderRadius: 12, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', padding: 20, maxHeight: '90%' },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 12, marginBottom: 12 },
-  modalTitle: { fontSize: 16, fontWeight: 'bold', color: colors.text },
+  modalTitle: { flex: 1, minWidth: 0, marginRight: 12, fontSize: 16, fontWeight: 'bold', color: colors.text },
   closeButton: { fontSize: 18, color: colors.muted, fontWeight: 'bold' },
   modalBody: { gap: 10 },
   detailItem: { marginBottom: 8 },

@@ -3,6 +3,9 @@ import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 // Line icons (Feather style, MIT) drawn with react-native-svg, so no icon font is needed.
 // Each icon is a list of [shape, props] on a 24x24 grid.
 const ICONS = {
+  bell: [['path', { d: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9' }], ['path', { d: 'M10 21h4' }]],
+  sun: [['circle', { cx: 12, cy: 12, r: 4 }], ['path', { d: 'M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42' }]],
+  moon: [['path', { d: 'M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8z' }]],
   menu: [['line', { x1: 3, y1: 6, x2: 21, y2: 6 }], ['line', { x1: 3, y1: 12, x2: 21, y2: 12 }], ['line', { x1: 3, y1: 18, x2: 21, y2: 18 }]],
   list: [
     ['line', { x1: 8, y1: 6, x2: 21, y2: 6 }], ['line', { x1: 8, y1: 12, x2: 21, y2: 12 }], ['line', { x1: 8, y1: 18, x2: 21, y2: 18 }],

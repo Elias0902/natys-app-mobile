@@ -9,11 +9,12 @@ import ActionButton from '../../../components/ActionButton';
 import { getList, createRecord, updateRecord, deleteRecord } from '../services/modulosApi';
 import { fieldsFor } from '../fields';
 import { recordTitle } from '../../../utils/format';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 
 // "Gestión de ..." for every module of the menu (Proveedores, Pedidos, Pagos...)
 // Registrar · Consultar (table + search) · Modificar · Eliminar
 export default function ListScreen({ item }) {
+  const { styles } = useThemeStyles(createStyles);
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -128,7 +129,7 @@ export default function ListScreen({ item }) {
   );
 }
 
-const styles = StyleSheet.create({
-  message: { backgroundColor: '#14532d', color: '#4ade80', fontWeight: '700', textAlign: 'center', padding: 10, marginBottom: 14, borderRadius: 8, overflow: 'hidden' },
+const createStyles = (colors) => StyleSheet.create({
+  message: { backgroundColor: colors.successBg, color: colors.successText, fontWeight: '700', textAlign: 'center', padding: 10, marginBottom: 14, borderRadius: 8, overflow: 'hidden' },
   error: { color: colors.redSoft, textAlign: 'center', backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, padding: 24, overflow: 'hidden' },
 });

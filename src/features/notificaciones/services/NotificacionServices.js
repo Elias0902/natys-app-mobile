@@ -1,15 +1,29 @@
 import { request } from '../../../utils/http';
 
 export async function getNotificaciones() {
-  const response = await request('notificaciones&action=consultarNotificaciones', { method: 'GET' });
-  
-  const res = Array.isArray(response) ? response[0] : response;
+  // The original API exposes the complete user list through the header action.
+  // consultarNotificaciones is only present in newer backend versions.
+  const response = await request('notificaciones&action=obtenerHeaderNotificacion', { method: 'GET' });
+  return notificacionesFromResponse(response);
+}
 
-  if (!res || !res.status) {
-    throw new Error(res?.msj || 'No se pudieron cargar las notificaciones');
+export function notificacionesFromResponse(response) {
+  const first = Array.isArray(response) ? response[0] : null;
+  const envelope = first && typeof first === 'object' && ('data' in first || 'status' in first || 'success' in first);
+  const res = envelope ? first : response;
+  const failed = (value) => value === false || value === 0 || value === '0' || value === 'false';
+  if (!res || failed(res.status) || failed(res.success)) {
+    throw new Error(res?.message || res?.msj || 'No se pudieron cargar las notificaciones');
   }
-
-  return res.data || [];
+  const rows = Array.isArray(res) ? res : res.data;
+  if (!Array.isArray(rows)) throw new Error(res.message || res.msj || 'La respuesta de notificaciones no contiene una lista válida.');
+  return rows.map((row) => ({
+    ...row,
+    id_notificaciones: row.id_notificaciones ?? row.id,
+    descripcion_notificacion: row.descripcion_notificacion ?? row.descripcion ?? '',
+    tipo_notificacion: row.tipo_notificacion ?? row.tipo ?? 'general',
+    fecha_notificacion: row.fecha_notificacion ?? row.fecha ?? '',
+  }));
 }
 
 // Registrar notificación (POST)

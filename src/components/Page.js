@@ -1,12 +1,12 @@
 import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../utils/theme';
-import { CONTENT_MAX_WIDTH, useLayout } from '../utils/layout';
+import { useThemeStyles } from '../utils/theme';
+import { useLayout } from '../utils/layout';
 import Icon from './Icon';
 
-// Scrollable screen. The content is centered and never wider than CONTENT_MAX_WIDTH,
-// so nothing stretches across a big monitor. Same side padding on every screen.
+// Every module uses the available content width and the same responsive gutters.
 export function Page({ children, refreshing, onRefresh }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   const { gutter, isPhone } = useLayout();
   return (
     <ScrollView
@@ -22,6 +22,7 @@ export function Page({ children, refreshing, onRefresh }) {
 // Title of a screen: icon + title + breadcrumb on the left, buttons on the right.
 // On phones the buttons go under the title and take the full width.
 export function PageHeader({ icon = 'list', title, crumb, children }) {
+  const { styles } = useThemeStyles(createStyles);
   const { isPhone } = useLayout();
   return (
     <View style={[styles.header, isPhone && styles.headerPhone]}>
@@ -39,10 +40,10 @@ export function PageHeader({ icon = 'list', title, crumb, children }) {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: colors.bg },
-  scroll: { flexGrow: 1 },
-  inner: { width: '100%', maxWidth: CONTENT_MAX_WIDTH, alignSelf: 'center', paddingBottom: 32 },
+const createStyles = (colors) => StyleSheet.create({
+  page: { flex: 1, minWidth: 0, width: '100%', backgroundColor: colors.bg },
+  scroll: { flexGrow: 1, width: '100%', minWidth: 0 },
+  inner: { width: '100%', minWidth: 0, paddingBottom: 32 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 20 },
   headerPhone: { flexDirection: 'column', alignItems: 'stretch', gap: 12, marginBottom: 14 },
   titleRow: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },

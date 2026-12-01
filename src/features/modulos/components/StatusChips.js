@@ -1,9 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 
 // Status filter buttons inside the red band (Todos / Pendientes / Pagados ...)
 export default function StatusChips({ statuses, selected, onSelect }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   if (statuses.length <= 2) return null;
 
   return (
@@ -20,7 +21,7 @@ export default function StatusChips({ statuses, selected, onSelect }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   group: { flexDirection: 'row', flexWrap: 'wrap', borderColor: 'rgba(255,255,255,0.6)', borderWidth: 1, borderRadius: 6, overflow: 'hidden' },
   chip: { paddingHorizontal: 11, paddingVertical: 6 },
   divider: { borderLeftColor: 'rgba(255,255,255,0.6)', borderLeftWidth: 1 },

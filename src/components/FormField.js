@@ -1,9 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native';
-import { colors } from '../utils/theme';
+import { useThemeStyles } from '../utils/theme';
 
 // One input of the form: text / number / date, or option buttons for 'select'
 export default function FormField({ field, value, onChange, error, editable = true }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>
@@ -21,7 +22,7 @@ export default function FormField({ field, value, onChange, error, editable = tr
         </View>
       ) : (
         <TextInput
-          style={[styles.input, error && { borderColor: '#f87171' }, !editable && { opacity: 0.6 }]}
+          style={[styles.input, error && { borderColor: colors.redSoft }, !editable && { opacity: 0.6 }]}
           value={value === undefined || value === null ? '' : String(value)}
           onChangeText={onChange}
           editable={editable}
@@ -35,7 +36,7 @@ export default function FormField({ field, value, onChange, error, editable = tr
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   field: { marginBottom: 14 },
   label: { color: colors.text, fontSize: 13, fontWeight: '600', marginBottom: 6 },
   input: { height: 44, borderColor: colors.border, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, backgroundColor: colors.bg, color: colors.text, fontSize: 15, outlineStyle: 'none' },
@@ -43,5 +44,5 @@ const styles = StyleSheet.create({
   option: { borderColor: colors.border, borderWidth: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6, marginRight: 6, marginBottom: 6 },
   optionOn: { backgroundColor: colors.red, borderColor: colors.red },
   optionText: { color: colors.muted, fontSize: 12, fontWeight: '600' },
-  error: { color: '#f87171', fontSize: 11, marginTop: 4 },
+  error: { color: colors.redSoft, fontSize: 11, marginTop: 4 },
 });

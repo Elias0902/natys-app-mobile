@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { colors } from '../utils/theme';
+import { useThemeStyles } from '../utils/theme';
 import { useLayout } from '../utils/layout';
 
 // Calcula hasta 5 números de página alrededor de la actual
@@ -9,14 +9,15 @@ const pageNumbers = (page, pages) => {
   return Array.from({ length: Math.min(5, pages) }, (_, i) => start + i);
 };
 
-export default function Pagination({ 
-  page, 
-  pages, 
-  onPage, 
-  totalRecords = 0, 
-  recordsPerPage = 10, 
-  onRecordsPerPageChange 
+export default function Pagination({
+  page,
+  pages,
+  onPage,
+  totalRecords = 0,
+  recordsPerPage = 10,
+  onRecordsPerPageChange
 }) {
+  const { styles } = useThemeStyles(createStyles);
   const { isPhone } = useLayout();
   const startRecord = totalRecords === 0 ? 0 : (page - 1) * recordsPerPage + 1;
   const endRecord = Math.min(page * recordsPerPage, totalRecords);
@@ -29,8 +30,8 @@ export default function Pagination({
           <View style={styles.rowsSelector}>
             <Text style={styles.textMuted}>Mostrar</Text>
             {[10, 25, 50].map((num) => (
-              <TouchableOpacity 
-                key={num} 
+              <TouchableOpacity
+                key={num}
                 style={[styles.rowsBtn, recordsPerPage === num && styles.rowsBtnActive]}
                 onPress={() => onRecordsPerPageChange(num)}
               >
@@ -59,6 +60,7 @@ export default function Pagination({
 }
 
 function PageButton({ label, active, disabled, onPress }) {
+  const { styles } = useThemeStyles(createStyles);
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -69,19 +71,19 @@ function PageButton({ label, active, disabled, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   container: { marginTop: 16, gap: 12 },
   topInfoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 },
   rowsSelector: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   textMuted: { color: colors.muted, fontSize: 13 },
-  rowsBtn: { backgroundColor: '#1e293b', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, borderWidth: 1, borderColor: colors.border },
+  rowsBtn: { backgroundColor: colors.surface, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 4, borderWidth: 1, borderColor: colors.border },
   rowsBtnActive: { backgroundColor: colors.red, borderColor: colors.red },
   rowsBtnText: { color: colors.text, fontSize: 12, fontWeight: 'bold' },
   rowsBtnTextActive: { color: '#ffffff' },
   infoText: { color: colors.muted, fontSize: 13 },
   paginationNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', flexWrap: 'wrap', gap: 6 },
   paginationNavPhone: { justifyContent: 'center' },
-  btn: { minWidth: 34, height: 32, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1e293b' },
+  btn: { minWidth: 34, height: 32, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   active: { backgroundColor: colors.red, borderColor: colors.red },
   disabled: { opacity: 0.4 },
   text: { color: colors.text, fontSize: 12, fontWeight: '700' },

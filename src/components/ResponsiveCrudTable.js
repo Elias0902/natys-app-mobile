@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import ActionButton from './ActionButton';
 import { money, statusStyle } from '../utils/format';
 import { useLayout } from '../utils/layout';
-import { colors } from '../utils/theme';
+import { useThemeStyles } from '../utils/theme';
 
 // Minimum width of each kind of column. Used both to pick the render mode and to
 // size the cells, so a table never needs its own minWidth / horizontal ScrollView.
@@ -32,8 +32,8 @@ const COMPACT_WIDTH = {
 
 const PANEL_CHROME = 34; // border + padding of the "Consulta de ..." panel (same as RecordTable)
 const ACTION_GAP = 8;
-const FULL_ACTION_WIDTH = 38; // icon-only (same as compact)
-const COMPACT_ACTION_WIDTH = 38; // icon-only
+const FULL_ACTION_WIDTH = 40; // includes room for cell padding around each icon button
+const COMPACT_ACTION_WIDTH = 40;
 const CARD_LABEL_WIDTH = 104;
 
 const widthOf = (column) => column.minWidth ?? column.width ?? KIND_WIDTH[column.kind] ?? KIND_WIDTH.field;
@@ -84,6 +84,7 @@ const shortText = (value, words) => {
 // Value of one cell. Tables describe their data with `value(row)` and may use
 // `render(row)` for anything special (avatar, custom badge, etc.).
 export function CrudCell({ column, row, block = false }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   if (column.render) {
     return <View style={block ? styles.blockRender : styles.inlineRender}>{column.render(row)}</View>;
   }
@@ -115,7 +116,7 @@ export function CrudCell({ column, row, block = false }) {
 
   if (kind === 'status') {
     const text = String(raw);
-    const tone = typeof column.tone === 'function' ? column.tone(row) : column.tone || statusStyle(text);
+    const tone = typeof column.tone === 'function' ? column.tone(row) : column.tone || statusStyle(text, colors);
     return (
       <View style={[styles.pill, block && styles.pillBlock, { backgroundColor: tone.bg }]}>
         <View style={[styles.dot, { backgroundColor: tone.fg }]} />
@@ -137,6 +138,7 @@ export function CrudCell({ column, row, block = false }) {
 // Every action is icon-only in all modes (eye / pencil / trash / check).
 // The text label is kept as accessibilityLabel so screen readers still announce it.
 function RowActions({ row, actions, mode }) {
+  const { styles } = useThemeStyles(createStyles);
   const list = typeof actions === 'function' ? actions(row) : actions || [];
   return (
     <View style={styles.actionsRow}>
@@ -158,6 +160,7 @@ function RowActions({ row, actions, mode }) {
 
 // One record on a phone: label + value per field, actions at the bottom.
 function RecordCard({ row, columns, titleColumn, actions }) {
+  const { styles } = useThemeStyles(createStyles);
   const fields = columns.filter((column) => column !== titleColumn && !column.cardHidden);
   return (
     <View style={styles.card}>
@@ -192,19 +195,22 @@ export default function ResponsiveCrudTable({
   actionCount = 3,
   emptyMessage = 'No se encontraron registros.',
 }) {
+  const { styles } = useThemeStyles(createStyles);
   const layout = useLayout();
-  const mode = crudTableMode(columns, actionCount, layout);
+  const [measuredWidth, setMeasuredWidth] = useState(null);
+  const onLayout = (event) => setMeasuredWidth(event.nativeEvent.layout.width);
+  const mode = crudTableMode(columns, actionCount, { ...layout, contentWidth: Math.min(layout.contentWidth, measuredWidth ?? layout.contentWidth) });
   const shown = mode === 'compact' ? columns.filter((column) => !column.secondary) : columns;
   const titleColumn = columns.find((column) => column.title) || columns[0];
   const actionsWidthValue = actionsWidth(actionCount, mode);
 
   if (rows.length === 0) {
-    return <View style={styles.table}><Text style={styles.empty}>{emptyMessage}</Text></View>;
+    return <View style={styles.table} onLayout={onLayout}><Text style={styles.empty}>{emptyMessage}</Text></View>;
   }
 
   if (mode === 'cards') {
     return (
-      <View style={styles.cards}>
+      <View style={styles.cards} onLayout={onLayout}>
         {rows.map((row, index) => (
           <RecordCard
             key={rowKey ? String(rowKey(row, index)) : String(row.id ?? index)}
@@ -219,14 +225,14 @@ export default function ResponsiveCrudTable({
   }
 
   return (
-    <View style={styles.table}>
+    <View style={styles.table} onLayout={onLayout}>
       <View style={styles.headRow}>
         {shown.map((column) => (
           <View key={column.key} style={[styles.headCell, cellStyle(column, mode)]}>
             <Text style={styles.headText} numberOfLines={1}>{column.label}</Text>
           </View>
         ))}
-        <View style={[styles.headCell, styles.headActions, { width: actionsWidthValue }]}>
+        <View style={[styles.headCell, styles.headActions, { width: actionsWidthValue, flexBasis: actionsWidthValue }]}>
           <Text style={styles.headText} numberOfLines={1}>Acciones</Text>
         </View>
       </View>
@@ -240,7 +246,7 @@ export default function ResponsiveCrudTable({
               <CrudCell column={column} row={row} />
             </View>
           ))}
-          <View style={[styles.cell, styles.actionsCell, { width: actionsWidthValue }]}>
+          <View style={[styles.cell, styles.actionsCell, { width: actionsWidthValue, flexBasis: actionsWidthValue }]}>
             <RowActions row={row} actions={actions} mode={mode} />
           </View>
         </View>
@@ -249,22 +255,22 @@ export default function ResponsiveCrudTable({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   table: { width: '100%', maxWidth: '100%', backgroundColor: colors.card, borderRadius: 8, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   headRow: { width: '100%', flexDirection: 'row', alignItems: 'center', backgroundColor: colors.head, borderBottomWidth: 1, borderBottomColor: colors.border },
   headCell: { paddingHorizontal: 8, paddingVertical: 10, justifyContent: 'center' },
-  headActions: { flexShrink: 0, alignItems: 'center' },
+  headActions: { flexGrow: 0, flexShrink: 0, alignItems: 'center' },
   headText: { color: colors.muted, fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
   row: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: colors.border, minHeight: 52 },
-  striped: { backgroundColor: 'rgba(255,255,255,0.025)' },
+  striped: { backgroundColor: colors.stripe },
   cell: { minWidth: 0, paddingHorizontal: 8, paddingVertical: 8, justifyContent: 'center', alignItems: 'flex-start' },
-  actionsCell: { flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  actionsRow: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: ACTION_GAP },
+  actionsCell: { flexGrow: 0, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
+  actionsRow: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'nowrap', gap: ACTION_GAP },
   text: { color: colors.text, fontSize: 13 },
   rightText: { textAlign: 'right', fontWeight: '700' },
   muted: { color: colors.muted, fontSize: 13 },
   idTag: { color: colors.text, borderColor: colors.border, borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, fontSize: 11, fontWeight: '800' },
-  money: { color: '#facc15', fontSize: 12, fontWeight: '800' },
+  money: { color: colors.warning, fontSize: 12, fontWeight: '800' },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 4, paddingHorizontal: 7, paddingVertical: 3 },
   pillBlock: { alignSelf: 'flex-end', borderRadius: 8, paddingVertical: 6 },
   dot: { width: 5, height: 5, borderRadius: 3 },
@@ -276,10 +282,10 @@ const styles = StyleSheet.create({
   cards: { width: '100%', maxWidth: '100%', gap: 12 },
   card: { width: '100%', maxWidth: '100%', backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.red, paddingHorizontal: 14, paddingVertical: 12 },
-  cardHeadLabel: { width: CARD_LABEL_WIDTH, color: '#fff', fontWeight: '800', fontSize: 13 },
+  cardHeadLabel: { width: CARD_LABEL_WIDTH, maxWidth: '40%', color: '#fff', fontWeight: '800', fontSize: 13 },
   cardHeadValue: { flex: 1, minWidth: 0, alignItems: 'flex-end' },
   cardRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingHorizontal: 14, paddingVertical: 11, borderTopColor: colors.border, borderTopWidth: 1 },
-  cardLabel: { width: CARD_LABEL_WIDTH, color: colors.redSoft, fontWeight: '700', fontSize: 13 },
+  cardLabel: { width: CARD_LABEL_WIDTH, maxWidth: '40%', color: colors.redSoft, fontWeight: '700', fontSize: 13 },
   cardValue: { flex: 1, minWidth: 0, alignItems: 'flex-end' },
   cardActions: { flex: 1, minWidth: 0 },
   empty: { color: colors.muted, textAlign: 'center', fontSize: 14, paddingVertical: 28 },

@@ -7,8 +7,6 @@ import { useWindowDimensions } from 'react-native';
 //   desktop >= 1024  -> fixed sidebar like the web system, full table
 export const BREAKPOINTS = { tablet: 768, desktop: 1024 };
 export const SIDEBAR_WIDTH = 240;
-// The content never gets wider than this (it stays centered on big monitors)
-export const CONTENT_MAX_WIDTH = 1280;
 
 export function computeLayout(width, sidebarVisible = true) {
   const isPhone = width < BREAKPOINTS.tablet;
@@ -16,7 +14,7 @@ export function computeLayout(width, sidebarVisible = true) {
   const gutter = isPhone ? 12 : 24;
   const sidebar = isDesktop && sidebarVisible ? SIDEBAR_WIDTH : 0;
   // Width available for the content of a screen (without the side padding)
-  const contentWidth = Math.min(CONTENT_MAX_WIDTH, width - sidebar) - gutter * 2;
+  const contentWidth = Math.max(0, width - sidebar - gutter * 2);
   return { width, isPhone, isTablet: !isPhone && !isDesktop, isDesktop, gutter, contentWidth };
 }
 

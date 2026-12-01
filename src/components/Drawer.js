@@ -1,10 +1,11 @@
 import { View, Text, Image, ScrollView, Modal, Pressable, StyleSheet, Platform } from 'react-native';
-import { colors } from '../utils/theme';
+import { useThemeStyles } from '../utils/theme';
 import { initials } from '../utils/format';
 import MenuList from './MenuList';
 
 // Side menu for phones and tablets (on desktop the Sidebar is always visible instead)
 export default function Drawer({ user, visible, current, onSelect, onClose, onLogout }) {
+  const { styles: s } = useThemeStyles(createStyles);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={s.overlay}>
@@ -13,7 +14,7 @@ export default function Drawer({ user, visible, current, onSelect, onClose, onLo
           <View style={s.userBox}>
             <View style={s.avatar}><Text style={s.avatarText}>{initials(user?.nombre_usuario)}</Text></View>
             <View style={{ flex: 1 }}>
-              <Text style={s.userName} numberOfLines={1}>@{user?.nombre_usuario}</Text>
+              <Text style={s.userName} numberOfLines={1}>{usernameLabel(user?.nombre_usuario)}</Text>
               <Text style={s.userMail} numberOfLines={1}>{user?.email_usuario}</Text>
               <Text style={s.userRole}>{user?.rol_usuario}</Text>
             </View>
@@ -28,7 +29,7 @@ export default function Drawer({ user, visible, current, onSelect, onClose, onLo
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   overlay: { flex: 1, flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.55)' },
   panel: { width: 280, maxWidth: '85%', backgroundColor: colors.sidebar, paddingTop: Platform.OS === 'web' ? 18 : 50, paddingHorizontal: 12, paddingBottom: 12, borderRightColor: colors.border, borderRightWidth: 1 },
   logo: { width: 79, height: 46, marginBottom: 12, marginLeft: 8 },
@@ -39,3 +40,8 @@ const s = StyleSheet.create({
   userMail: { color: colors.muted, fontSize: 11 },
   userRole: { color: colors.red, fontSize: 11, fontWeight: '700' },
 });
+
+function usernameLabel(value) {
+  const name = String(value ?? '').replace(/^@+/, '');
+  return name ? `@${name}` : '';
+}

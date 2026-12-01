@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Image, ActivityIndicator } from 'react-native';
 import { useSelector } from 'react-redux';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { initials } from '../../../utils/format';
 import { useLayout } from '../../../utils/layout';
 import { Page, PageHeader } from '../../../components/Page';
@@ -19,6 +19,7 @@ const TABS = [
 ];
 
 function Row({ label, value }) {
+  const { styles: s } = useThemeStyles(createStyles);
   return (
     <View style={s.row}>
       <Text style={s.rowLabel}>{label}</Text>
@@ -28,6 +29,7 @@ function Row({ label, value }) {
 }
 
 export default function ProfileScreen({ route }) {
+  const { colors, styles: s } = useThemeStyles(createStyles);
   const { isPhone, contentWidth } = useLayout();
   const user = useSelector(selectUser);
   const lastAccess = useSelector(selectLastAccess);
@@ -168,26 +170,26 @@ export default function ProfileScreen({ route }) {
       </View>
 
       {/* Modales integrados */}
-      <ChangePasswordModal 
-        visible={passwordModalVisible} 
-        onClose={() => setPasswordModalVisible(false)} 
-        onSubmit={(data) => console.log('Cambiar contraseña:', data)} 
+      <ChangePasswordModal
+        visible={passwordModalVisible}
+        onClose={() => setPasswordModalVisible(false)}
+        onSubmit={(data) => console.log('Cambiar contraseña:', data)}
       />
-      <ChangeAvatarModal 
-        visible={avatarModalVisible} 
-        onClose={() => setAvatarModalVisible(false)} 
-        onSubmit={(newAvatar) => console.log('Nueva foto de perfil:', newAvatar)} 
+      <ChangeAvatarModal
+        visible={avatarModalVisible}
+        onClose={() => setAvatarModalVisible(false)}
+        onSubmit={(newAvatar) => console.log('Nueva foto de perfil:', newAvatar)}
       />
     </Page>
   );
 }
 
-const s = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   layout: { gap: 16 },
   layoutRow: { flexDirection: 'row', alignItems: 'flex-start' },
   hero: { alignItems: 'center', backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: 20 },
   heroWide: { width: 280 },
-  mainWide: { flex: 1 },
+  mainWide: { flex: 1, minWidth: 0 },
   avatarContainer: { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', marginBottom: 10, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
   avatarImg: { width: '100%', height: '100%' },
   avatarText: { color: '#fff', fontWeight: '800', fontSize: 24 },
@@ -197,11 +199,11 @@ const s = StyleSheet.create({
   actionButtonsContainer: { width: '100%', marginTop: 16, gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 16 },
   actionBtn: { backgroundColor: colors.red, paddingVertical: 8, borderRadius: 6, alignItems: 'center' },
   actionBtnText: { color: '#ffffff', fontSize: 12, fontWeight: 'bold' },
-  actionBtnSecundary: { backgroundColor: '#334155', paddingVertical: 8, borderRadius: 6, alignItems: 'center' },
+  actionBtnSecundary: { backgroundColor: colors.surface, paddingVertical: 8, borderRadius: 6, alignItems: 'center' },
   actionBtnSecundaryText: { color: colors.text, fontSize: 12, fontWeight: 'bold' },
   tabs: { marginBottom: 12, flexGrow: 0 },
   tabsInner: { gap: 8 },
-  tab: { borderColor: colors.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: '#0f172a' },
+  tab: { borderColor: colors.border, borderWidth: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: colors.input },
   tabOn: { backgroundColor: colors.red, borderColor: colors.red },
   tabText: { color: colors.muted, fontWeight: '700', fontSize: 12 },
   card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: 18 },
@@ -211,5 +213,5 @@ const s = StyleSheet.create({
   rowLabel: { color: colors.muted, fontSize: 11, textTransform: 'uppercase' },
   rowValue: { color: colors.text, fontSize: 15, fontWeight: '600', marginTop: 2 },
   loading: { marginVertical: 40 },
-  error: { color: '#f87171', textAlign: 'center', padding: 24 },
+  error: { color: colors.redSoft, textAlign: 'center', padding: 24 },
 });

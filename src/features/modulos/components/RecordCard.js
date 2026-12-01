@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import ActionButton from '../../../components/ActionButton';
 import { CellValue } from './RecordRow';
 
@@ -9,6 +9,7 @@ const LABEL_WIDTH = 96;
 // Phone view of one record (like the responsive tables of the web system):
 // red header with the ID, one "label · value" row per field and the three actions at the bottom
 export default function RecordCard({ record, columns, onView, onEdit, onDelete }) {
+  const { styles } = useThemeStyles(createStyles);
   const [idCol, ...fields] = columns;
 
   return (
@@ -41,7 +42,7 @@ export default function RecordCard({ record, columns, onView, onEdit, onDelete }
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   card: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.red, paddingHorizontal: 14, paddingVertical: 12 },
   headLabel: { width: LABEL_WIDTH, color: '#fff', fontWeight: '800', fontSize: 13 },

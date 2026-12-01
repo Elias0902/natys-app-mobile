@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { colors } from '../utils/theme';
+import { useThemeStyles } from '../utils/theme';
 import Icon from './Icon';
 
 // Button used in tables, cards, page headers and modals.
@@ -9,6 +9,7 @@ import Icon from './Icon';
 //   block: grows to share the row with its siblings (same width for all)
 // Spacing between buttons is set by the parent with `gap`, so every row lines up the same way.
 export default function ActionButton({ label, onPress, variant = 'primary', icon, iconOnly, block, size = 'md', disabled, style, textStyle }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   const color = variant === 'outline' ? colors.text : '#fff';
   return (
     <TouchableOpacity
@@ -36,14 +37,14 @@ export default function ActionButton({ label, onPress, variant = 'primary', icon
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   btn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 8, borderWidth: 1, borderColor: 'transparent' },
   md: { height: 34, paddingHorizontal: 12 },
   lg: { height: 42, paddingHorizontal: 18, borderRadius: 21 },
   iconOnly: { paddingHorizontal: 0 },
   mdSquare: { width: 34 },
   lgSquare: { width: 42 },
-  block: { flex: 1 },
+  block: { flex: 1, minWidth: 34 },
   primary: { backgroundColor: colors.red, borderColor: colors.red },
   danger: { backgroundColor: colors.danger, borderColor: colors.redSoft },
   success: { backgroundColor: colors.green, borderColor: colors.green },

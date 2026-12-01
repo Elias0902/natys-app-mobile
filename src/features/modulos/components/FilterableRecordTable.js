@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { colors } from '../../../utils/theme';
+import { useThemeStyles } from '../../../utils/theme';
 import { entriesOf, statusOf } from '../../../utils/format';
 import { useLayout } from '../../../utils/layout';
 import Icon from '../../../components/Icon';
@@ -15,6 +15,7 @@ const PAGE_SIZES = [10, 25, 50];
 // "Consulta de ...": red band with the status filters, "Mostrar N registros", search,
 // the records (table on desktop/tablet, cards on phones) and the pagination.
 export default function FilterableRecordTable({ title, records, columns, idKey, moduleKey, loading, onView, onEdit, onDelete }) {
+  const { colors, styles } = useThemeStyles(createStyles);
   const layout = useLayout();
   const [textoFiltrado, setTextoFiltrado] = useState('');
   const [estado, setEstado] = useState('Todos');
@@ -102,7 +103,7 @@ export default function FilterableRecordTable({ title, records, columns, idKey, 
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (colors) => StyleSheet.create({
   panel: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   band: { backgroundColor: colors.red, paddingHorizontal: 18, paddingVertical: 13, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   bandPhone: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 12 },
