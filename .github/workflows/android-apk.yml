@@ -62,7 +62,33 @@ jobs:
           "$TOOLS/zipalign" -c -P 16 4 apk-output/natys-unsigned.apk
           "$TOOLS/aapt2" dump badging apk-output/natys-unsigned.apk > apk-output/apk-info.txt
           cp "$TOOLS/lib/apksigner.jar" apk-output/
+      - name: Prepare emulator smoke test
+        run: |
+          keytool -genkeypair -noprompt -keystore apk-stage/smoke.keystore -storepass android -keypass android -alias smoke -keyalg RSA -validity 2 -dname "CN=Temporary Smoke Test"
+          java -jar apk-output/apksigner.jar sign --ks apk-stage/smoke.keystore --ks-pass pass:android --out apk-stage/smoke.apk apk-output/natys-unsigned.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify startup on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7_pro
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb logcat -c
+            adb install apk-stage/smoke.apk
+            adb shell am start -W -n com.rodramtechnologies.natys/.MainActivity
+            sleep 15
+            adb shell uiautomator dump /sdcard/window.xml
+            adb pull /sdcard/window.xml apk-output/startup.xml
+            adb exec-out screencap -p > apk-output/startup.png
+            adb logcat -d > apk-output/android-log.txt
+            python3 -c "from pathlib import Path; s=Path('apk-output/startup.xml').read_text(); assert 'Inicio de Sesión' in s or 'Contraseña' in s, 'Login screen did not render'; log=Path('apk-output/android-log.txt').read_text(); assert 'FATAL EXCEPTION' not in log, 'Android crash detected'"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: natys-unsigned
           path: apk-output/
