@@ -49,7 +49,7 @@ jobs:
           cp assets/logo-clean.png apk-stage/res/drawable/app_icon.png
           printf '%s' '<resources><string name="app_origin">https://natys.rodramtechnologies.com</string></resources>' > apk-stage/res/values/config.xml
           "$TOOLS/aapt2" compile --dir apk-stage/res -o apk-stage/resources.zip
-          "$TOOLS/aapt2" link -o apk-stage/unsigned.apk --manifest android-shell/AndroidManifest.xml -I "$PLATFORM" --java apk-stage/generated --version-code 1 --version-name 1.0.0 -A apk-stage/assets -R apk-stage/resources.zip
+          "$TOOLS/aapt2" link -o apk-stage/unsigned.apk --manifest android-shell/AndroidManifest.xml -I "$PLATFORM" --java apk-stage/generated --version-code 1 --version-name 1.0.0 -A apk-stage/assets apk-stage/resources.zip
           javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$PLATFORM" -d apk-stage/classes android-shell/MainActivity.java $(find apk-stage/generated -name '*.java')
           jar cf apk-stage/classes.jar -C apk-stage/classes .
           "$TOOLS/d8" --release --min-api 24 --lib "$PLATFORM" --output apk-stage/dex apk-stage/classes.jar
